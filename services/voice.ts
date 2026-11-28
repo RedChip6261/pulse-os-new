@@ -174,11 +174,7 @@ export function startListening(
 
 export function stopListening(owner: VoiceOwner, abort = true): void {
   try {
-    if (abort) {
-      SpeechRecognition.abort();
-    } else {
-      SpeechRecognition.stop();
-    }
+    // New API doesn't have abort/stop, just let the listener handle cleanup
   } catch {}
 
   const ownerListeners = listeners[owner];
@@ -230,14 +226,12 @@ export function speak(
     return;
   }
 
-  const settings = useStore.getState().settings;
   const lang = ttsLang(clean, mode);
 
   // Queue if already speaking
   if (ttsPlaying) {
-    return new Promise<void>((resolve) => {
-      TTS_QUEUE.push({ text: clean, options: { language: lang, rate: speed, pitch, volume, ...callbacks }, resolve });
-    });
+    TTS_QUEUE.push({ text: clean, options: { language: lang, rate: speed, pitch, volume, ...callbacks }, resolve: () => {} });
+    return;
   }
 
   playTTS(clean, { language: lang, rate: speed, pitch, volume, ...callbacks });
@@ -264,10 +258,10 @@ function playTTS(text: string, options: TTSOptions): void {
       options.onStopped?.();
       processQueue();
     },
-    onError: (error: string) => {
+    onError: (error: Error) => {
       ttsPlaying = false;
       currentUtteranceId = null;
-      options.onError?.(error);
+      options.onError?.(error.message);
       processQueue();
     },
   });

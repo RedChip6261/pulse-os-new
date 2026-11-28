@@ -271,18 +271,18 @@ function searchItems<T extends { title?: string; text?: string; content?: string
   const terms = query.toLowerCase()
     .replace(/[^a-z0-9\s]/gi, ' ')
     .split(/\s+/)
-    .filter(w => w.length >= 2);
+    .filter((w: string) => w.length >= 2);
 
   return items
-    .map(item => {
+    .map((item: T) => {
       const hay = `${item.title || ''} ${item.text || ''} ${item.content || ''} ${item.tags?.join(' ') || ''}`.toLowerCase();
-      const score = terms.filter(t => hay.includes(t)).length;
+      const score = terms.filter((t: string) => hay.includes(t)).length;
       return { item, score };
     })
-    .filter(x => x.score > 0)
-    .sort((a, b) => b.score - a.score)
+    .filter((x: { item: T; score: number }) => x.score > 0)
+    .sort((a: { score: number }, b: { score: number }) => b.score - a.score)
     .slice(0, limit)
-    .map(x => x.item);
+    .map((x: { item: T }) => x.item);
 }
 
 // ============================================================================
@@ -358,25 +358,25 @@ export const useStore = create<PulseState>()(
           return id;
         },
         switchSession: (id: string) => set((s) => {
-          const session = s.sessions.find(sess => sess.id === id);
+          const session = s.sessions.find((sess: { id: string; messages: Message[] }) => sess.id === id);
           if (session) {
             s.activeSessionId = id;
             s.messages = [...session.messages];
           }
         }),
         deleteSession: (id: string) => set((s) => {
-          s.sessions = s.sessions.filter(sess => sess.id !== id);
+          s.sessions = s.sessions.filter((sess: { id: string }) => sess.id !== id);
           if (s.activeSessionId === id) {
             s.activeSessionId = s.sessions[0]?.id || null;
-            s.messages = s.activeSessionId ? [...s.sessions.find(sess => sess.id === s.activeSessionId)!.messages] : [];
+            s.messages = s.activeSessionId ? [...s.sessions.find((sess: { id: string; messages: Message[] }) => sess.id === s.activeSessionId)!.messages] : [];
           }
         }),
         renameSession: (id: string, title: string) => set((s) => {
-          const session = s.sessions.find(sess => sess.id === id);
+          const session = s.sessions.find((sess: { id: string }) => sess.id === id);
           if (session) session.title = title;
         }),
         getSessionMessages: (id: string) => {
-          const session = get().sessions.find(sess => sess.id === id);
+          const session = get().sessions.find((sess: { id: string; messages: Message[] }) => sess.id === id);
           return session?.messages || [];
         },
 
@@ -384,15 +384,15 @@ export const useStore = create<PulseState>()(
         // MEMORY
         // ========================================================================
         memories: [],
-        addMemory: (mem) => set((s) => { s.memories.unshift(mem); }),
-        updateMemory: (id, patch) => set((s) => {
+        addMemory: (mem: Memory) => set((s) => { s.memories.unshift(mem); }),
+        updateMemory: (id: string, patch: Partial<Memory>) => set((s) => {
           const idx = s.memories.findIndex(m => m.id === id);
           if (idx >= 0) Object.assign(s.memories[idx], patch);
         }),
-        deleteMemory: (id) => set((s) => { s.memories = s.memories.filter(m => m.id !== id); }),
+        deleteMemory: (id: string) => set((s) => { s.memories = s.memories.filter(m => m.id !== id); }),
         clearMemories: () => set({ memories: [] }),
-        searchMemories: (query, limit = 10) => searchItems(get().memories, query, limit),
-        addMemoryEmbedding: (id, embedding) => set((s) => {
+        searchMemories: (query: string, limit = 10) => searchItems(get().memories, query, limit),
+        addMemoryEmbedding: (id: string, embedding: number[]) => set((s) => {
           const idx = s.memories.findIndex(m => m.id === id);
           if (idx >= 0) s.memories[idx].embedding = embedding;
         }),
@@ -401,19 +401,19 @@ export const useStore = create<PulseState>()(
         // KNOWLEDGE
         // ========================================================================
         knowledge: [],
-        addKnowledge: (item) => set((s) => { s.knowledge.unshift(item); }),
-        updateKnowledge: (id, patch) => set((s) => {
+        addKnowledge: (item: KnowledgeItem) => set((s) => { s.knowledge.unshift(item); }),
+        updateKnowledge: (id: string, patch: Partial<KnowledgeItem>) => set((s) => {
           const idx = s.knowledge.findIndex(k => k.id === id);
           if (idx >= 0) Object.assign(s.knowledge[idx], patch);
         }),
-        deleteKnowledge: (id) => set((s) => { s.knowledge = s.knowledge.filter(k => k.id !== id); }),
+        deleteKnowledge: (id: string) => set((s) => { s.knowledge = s.knowledge.filter(k => k.id !== id); }),
         clearKnowledge: () => set({ knowledge: [] }),
-        searchKnowledge: (query, limit = 10) => searchItems(get().knowledge, query, limit),
-        addKnowledgeEmbedding: (id, embedding) => set((s) => {
+        searchKnowledge: (query: string, limit = 10) => searchItems(get().knowledge, query, limit),
+        addKnowledgeEmbedding: (id: string, embedding: number[]) => set((s) => {
           const idx = s.knowledge.findIndex(k => k.id === id);
           if (idx >= 0) s.knowledge[idx].embedding = embedding;
         }),
-        importKnowledge: (items) => set((s) => { s.knowledge.unshift(...items); }),
+        importKnowledge: (items: KnowledgeItem[]) => set((s) => { s.knowledge.unshift(...items); }),
 
         // ========================================================================
         // REMINDERS
@@ -514,11 +514,11 @@ export const useStore = create<PulseState>()(
           }
         }),
         pinBrowserTab: (id: number) => set((s) => {
-          const idx = s.browserTabs.findIndex(t => t.id === id);
+          const idx = s.browserTabs.findIndex((t: BrowserTab) => t.id === id);
           if (idx >= 0) s.browserTabs[idx].pinned = !s.browserTabs[idx].pinned;
         }),
         muteBrowserTab: (id: number) => set((s) => {
-          const idx = s.browserTabs.findIndex(t => t.id === id);
+          const idx = s.browserTabs.findIndex((t: BrowserTab) => t.id === id);
           if (idx >= 0) s.browserTabs[idx].muted = !s.browserTabs[idx].muted;
         }),
 
