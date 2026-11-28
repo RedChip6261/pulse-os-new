@@ -9,7 +9,7 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { compressToBase64, decompressFromBase64 } from 'fflate';
 import { useStore } from '@/store';
-import type {
+import {
   Message,
   Memory,
   KnowledgeItem,

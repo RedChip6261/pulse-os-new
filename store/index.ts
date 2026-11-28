@@ -8,7 +8,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage, devtools } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { immer } from 'zustand/middleware/immer';
-import type {
+import {
   TabId,
   Settings,
   Message,
@@ -19,6 +19,7 @@ import type {
   UserProfile,
   BrowserState,
   BrowserTab,
+  BrowserStep,
   VoiceState,
   Attachment,
   Action,
@@ -350,31 +351,31 @@ export const useStore = create<PulseState>()(
         // Sessions
         sessions: [],
         activeSessionId: null,
-        createSession: (title) => {
+        createSession: (title?: string) => {
           const id = uid();
           const session = { id, title: title || `Chat ${new Date().toLocaleDateString()}`, messages: [], created: Date.now(), updated: Date.now() };
           set((s) => { s.sessions.unshift(session); s.activeSessionId = id; });
           return id;
         },
-        switchSession: (id) => set((s) => {
+        switchSession: (id: string) => set((s) => {
           const session = s.sessions.find(sess => sess.id === id);
           if (session) {
             s.activeSessionId = id;
             s.messages = [...session.messages];
           }
         }),
-        deleteSession: (id) => set((s) => {
+        deleteSession: (id: string) => set((s) => {
           s.sessions = s.sessions.filter(sess => sess.id !== id);
           if (s.activeSessionId === id) {
             s.activeSessionId = s.sessions[0]?.id || null;
             s.messages = s.activeSessionId ? [...s.sessions.find(sess => sess.id === s.activeSessionId)!.messages] : [];
           }
         }),
-        renameSession: (id, title) => set((s) => {
+        renameSession: (id: string, title: string) => set((s) => {
           const session = s.sessions.find(sess => sess.id === id);
           if (session) session.title = title;
         }),
-        getSessionMessages: (id) => {
+        getSessionMessages: (id: string) => {
           const session = get().sessions.find(sess => sess.id === id);
           return session?.messages || [];
         },
@@ -422,11 +423,11 @@ export const useStore = create<PulseState>()(
           s.reminders.push(rem);
           s.reminders.sort((a, b) => a.when - b.when);
         }),
-        updateReminder: (id, patch) => set((s) => {
+        updateReminder: (id: string, patch: Partial<Reminder>) => set((s) => {
           const idx = s.reminders.findIndex(r => r.id === id);
           if (idx >= 0) Object.assign(s.reminders[idx], patch);
         }),
-        deleteReminder: (id) => set((s) => { s.reminders = s.reminders.filter(r => r.id !== id); }),
+        deleteReminder: (id: string) => set((s) => { s.reminders = s.reminders.filter(r => r.id !== id); }),
         clearReminders: () => set({ reminders: [] }),
         getUpcomingReminders: (limit = 10) => {
           const now = Date.now();
@@ -438,11 +439,11 @@ export const useStore = create<PulseState>()(
           const now = Date.now();
           return get().reminders.filter(r => !r.done && r.when <= now);
         },
-        markReminderDone: (id) => set((s) => {
+        markReminderDone: (id: string) => set((s) => {
           const idx = s.reminders.findIndex(r => r.id === id);
           if (idx >= 0) s.reminders[idx].done = true;
         }),
-        snoozeReminder: (id, minutes) => set((s) => {
+        snoozeReminder: (id: string, minutes: number) => set((s) => {
           const idx = s.reminders.findIndex(r => r.id === id);
           if (idx >= 0) s.reminders[idx].when = Date.now() + minutes * 60 * 1000;
         }),
@@ -451,59 +452,59 @@ export const useStore = create<PulseState>()(
         // TASKS
         // ========================================================================
         tasks: [],
-        addTask: (task) => set((s) => { s.tasks.unshift(task); }),
-        updateTask: (id, patch) => set((s) => {
+        addTask: (task: Task) => set((s) => { s.tasks.unshift(task); }),
+        updateTask: (id: string, patch: Partial<Task>) => set((s) => {
           const idx = s.tasks.findIndex(t => t.id === id);
           if (idx >= 0) Object.assign(s.tasks[idx], patch);
         }),
-        deleteTask: (id) => set((s) => { s.tasks = s.tasks.filter(t => t.id !== id); }),
+        deleteTask: (id: string) => set((s) => { s.tasks = s.tasks.filter(t => t.id !== id); }),
         clearTasks: () => set({ tasks: [] }),
-        incrementTaskRuns: (id) => set((s) => {
+        incrementTaskRuns: (id: string) => set((s) => {
           const idx = s.tasks.findIndex(t => t.id === id);
           if (idx >= 0) s.tasks[idx].runs++;
         }),
-        duplicateTask: (id) => set((s) => {
+        duplicateTask: (id: string) => set((s) => {
           const task = s.tasks.find(t => t.id === id);
           if (task) {
             const newTask = { ...task, id: uid(), title: `${task.title} (copy)`, runs: 0, created: Date.now() };
             s.tasks.unshift(newTask);
           }
         }),
-        getTaskByTrigger: (trigger) => get().tasks.find(t => t.trigger.toLowerCase() === trigger.toLowerCase()),
-        searchTasks: (query) => searchItems(get().tasks, query, 20),
+        getTaskByTrigger: (trigger: string) => get().tasks.find(t => t.trigger.toLowerCase() === trigger.toLowerCase()),
+        searchTasks: (query: string) => searchItems(get().tasks, query, 20),
 
         // ========================================================================
         // BROWSER
         // ========================================================================
         browser: initialBrowserState,
-        setBrowserState: (patch) => set((s) => { Object.assign(s.browser, patch); }),
-        addBrowserStep: (step) => set((s) => {
+        setBrowserState: (patch: Partial<BrowserState>) => set((s) => { Object.assign(s.browser, patch); }),
+        addBrowserStep: (step: Omit<BrowserStep, 'n'>) => set((s) => {
           s.browser.steps.push({ ...step, n: s.browser.steps.length + 1 });
         }),
         clearBrowserSteps: () => set((s) => { s.browser.steps = []; }),
-        setWebViewKey: (key) => set({ webViewKey: key }),
+        setWebViewKey: (key: number) => set({ webViewKey: key }),
 
         browserTabs: initialBrowserTabs,
         activeBrowserTab: 1,
         webViewKey: 0,
-        addBrowserTab: (tab) => set((s) => {
+        addBrowserTab: (tab: Omit<BrowserTab, 'id'>) => set((s) => {
           const newTab = { ...tab, id: Date.now() };
           s.browserTabs.push(newTab);
           s.activeBrowserTab = newTab.id;
         }),
-        updateBrowserTab: (id, patch) => set((s) => {
+        updateBrowserTab: (id: number, patch: Partial<BrowserTab>) => set((s) => {
           const idx = s.browserTabs.findIndex(t => t.id === id);
           if (idx >= 0) Object.assign(s.browserTabs[idx], patch);
         }),
-        removeBrowserTab: (id) => set((s) => {
+        removeBrowserTab: (id: number) => set((s) => {
           s.browserTabs = s.browserTabs.filter(t => t.id !== id);
           if (s.activeBrowserTab === id) {
             s.activeBrowserTab = s.browserTabs[0]?.id || 1;
           }
         }),
-        setActiveBrowserTab: (id) => set({ activeBrowserTab: id }),
-        reorderBrowserTabs: (tabs) => set({ browserTabs: tabs }),
-        duplicateBrowserTab: (id) => set((s) => {
+        setActiveBrowserTab: (id: number) => set({ activeBrowserTab: id }),
+        reorderBrowserTabs: (tabs: BrowserTab[]) => set({ browserTabs: tabs }),
+        duplicateBrowserTab: (id: number) => set((s) => {
           const tab = s.browserTabs.find(t => t.id === id);
           if (tab) {
             const newTab = { ...tab, id: Date.now(), title: `${tab.title} (copy)`, created: Date.now(), lastActive: Date.now() };
@@ -512,11 +513,11 @@ export const useStore = create<PulseState>()(
             s.activeBrowserTab = newTab.id;
           }
         }),
-        pinBrowserTab: (id) => set((s) => {
+        pinBrowserTab: (id: number) => set((s) => {
           const idx = s.browserTabs.findIndex(t => t.id === id);
           if (idx >= 0) s.browserTabs[idx].pinned = !s.browserTabs[idx].pinned;
         }),
-        muteBrowserTab: (id) => set((s) => {
+        muteBrowserTab: (id: number) => set((s) => {
           const idx = s.browserTabs.findIndex(t => t.id === id);
           if (idx >= 0) s.browserTabs[idx].muted = !s.browserTabs[idx].muted;
         }),
@@ -552,22 +553,22 @@ export const useStore = create<PulseState>()(
         // NOTIFICATIONS
         // ========================================================================
         notifications: [],
-        addNotification: (notification) => set((s) => { s.notifications.unshift(notification); }),
-        removeNotification: (id) => set((s) => { s.notifications = s.notifications.filter(n => n.id !== id); }),
+        addNotification: (notification: Notification) => set((s) => { s.notifications.unshift(notification); }),
+        removeNotification: (id: string) => set((s) => { s.notifications = s.notifications.filter(n => n.id !== id); }),
         clearNotifications: () => set({ notifications: [] }),
 
         // ========================================================================
         // SYSTEM
         // ========================================================================
         initialized: false,
-        setInitialized: (v) => set({ initialized: v }),
+        setInitialized: (v: boolean) => set({ initialized: v }),
         error: null,
-        setError: (err) => set({ error: err }),
+        setError: (err: string | null) => set({ error: err }),
         loading: false,
-        setLoading: (v) => set({ loading: v }),
+        setLoading: (v: boolean) => set({ loading: v }),
 
         isOnline: true,
-        setIsOnline: (v) => set({ isOnline: v }),
+        setIsOnline: (v: boolean) => set({ isOnline: v }),
 
         // ========================================================================
         // EXPORT / IMPORT
@@ -588,7 +589,7 @@ export const useStore = create<PulseState>()(
             activeBrowserTab: state.activeBrowserTab,
           };
         },
-        importData: async (data) => {
+        importData: async (data: ExportData) => {
           set((s) => {
             s.settings = { ...DEFAULT_SETTINGS, ...data.settings };
             s.profile = data.profile;
