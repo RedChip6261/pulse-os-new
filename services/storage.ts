@@ -261,16 +261,17 @@ export async function migrateFromLegacy(): Promise<void> {
 
     // Settings
     const oldSettings = await getRaw('pulseos.settings.v3', null) || await getRaw('pulse.settings.v7', null);
-    if (oldSettings) {
+    if (oldSettings && typeof oldSettings === 'object') {
+      const oldS = oldSettings as Record<string, any>;
       await saveSettings({
         ...DEFAULT_SETTINGS,
-        apiKey: oldSettings.apiKey || '',
-        model: oldSettings.model || DEFAULT_SETTINGS.model,
-        agentMode: oldSettings.agentMode || 'local',
-        voiceOn: oldSettings.voiceOn ?? true,
-        voiceLang: oldSettings.voiceLang || 'auto',
-        webSearch: oldSettings.webSearch || 'auto',
-        memoryAuto: oldSettings.memoryAuto ?? true,
+        apiKey: oldS.apiKey || '',
+        model: oldS.model || DEFAULT_SETTINGS.model,
+        agentMode: oldS.agentMode || 'local',
+        voiceOn: oldS.voiceOn ?? true,
+        voiceLang: oldS.voiceLang || 'auto',
+        webSearch: oldS.webSearch || 'auto',
+        memoryAuto: oldS.memoryAuto ?? true,
       });
     }
 
