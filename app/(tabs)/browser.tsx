@@ -6,7 +6,7 @@
 import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, SafeAreaView, Platform, ActivityIndicator, Modal, TouchableWithoutFeedback } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { useColors, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from '@/hooks/useTheme';
-import { useStore } from '@/store';
+import { useStore, useWebViewKey } from '@/store';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { browserService, QUICK_TASKS } from '@/services/browser';
 import { Search, ChevronLeft, ChevronRight, RotateCw, Plus, X, Eye, EyeOff, Pin, PinOff, Volume2, VolumeX, Settings, Home, Zap, Globe, ArrowUpRight, Minimize, Maximize, RefreshCw } from 'lucide-react-native';
@@ -16,19 +16,19 @@ export default function BrowserScreen() {
   const computer = useStore((s) => s.computer);
   const browserTabs = useStore((s) => s.browserTabs);
   const activeBrowserTab = useStore((s) => s.activeBrowserTab);
+  const webViewKey = useWebViewKey();
+  const setWebViewKey = useStore((s) => s.setWebViewKey);
   const setComputerState = useStore((s) => s.setComputerState);
   const setActiveBrowserTab = useStore((s) => s.setActiveBrowserTab);
   const addBrowserTab = useStore((s) => s.addBrowserTab);
   const removeBrowserTab = useStore((s) => s.removeBrowserTab);
   const updateBrowserTab = useStore((s) => s.updateBrowserTab);
-  const setWebViewKey = useStore((s) => s.setWebViewKey); // Need to add this to store
 
   const webViewRef = useRef<WebView>(null);
   const [loading, setLoading] = useState(false);
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
   const [showTabs, setShowTabs] = useState(false);
-  const [webViewKey, setWebViewKeyState] = useState(0);
   const [showQuickTasks, setShowQuickTasks] = useState(true);
   const [taskInput, setTaskInput] = useState('');
   const [showTaskInput, setShowTaskInput] = useState(false);
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#111622', borderRadius: RADIUS.xl, borderWidth: 1, borderColor: '#1F293B', padding: SPACING.md, gap: SPACING.md },
   taskInputExpanded: { gap: SPACING.md },
   taskInput: { borderRadius: RADIUS.md, borderWidth: 1, paddingHorizontal: SPACING.md, paddingVertical: SPACING.md, fontSize: 14, minHeight: 80 },
-  taskInputCollapsed: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, padding: SPACING.md, backgroundColor: colors => colors.surface2, borderRadius: RADIUS.md, borderWidth: 1, borderColor: colors => colors.border },
+  taskInputCollapsed: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, padding: SPACING.md, backgroundColor: '#182032', borderRadius: RADIUS.md, borderWidth: 1, borderColor: '#1F293B' },
   taskInputPlaceholder: { flex: 1, fontSize: 14 },
   taskButtons: { flexDirection: 'row', gap: SPACING.sm },
   primaryBtn: { flex: 1, borderRadius: RADIUS.md, paddingVertical: SPACING.md, alignItems: 'center' },

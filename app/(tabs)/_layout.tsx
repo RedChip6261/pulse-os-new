@@ -29,6 +29,7 @@ export default function TabLayout() {
       screenOptions={({ route }) => {
         const isActive = activeTab === route.name;
         const tabConfig = tabs.find(t => t.name === route.name);
+        const Icon = tabConfig?.icon;
         return {
           tabBarActiveTintColor: colors.accent,
           tabBarInactiveTintColor: colors.muted,
@@ -45,10 +46,9 @@ export default function TabLayout() {
             fontWeight: '600',
             marginTop: 2,
           },
-          tabBarIcon: ({ focused, color, size }) => {
-            const Icon = tabConfig?.icon;
-            return <Icon size={size} color={color} strokeWidth={focused ? 3 : 2} />;
-          },
+          tabBarIcon: ({ focused, color, size }) => (
+            Icon ? <Icon size={size} color={color} strokeWidth={focused ? 3 : 2} /> : null
+          ),
           headerShown: false,
         };
       }}

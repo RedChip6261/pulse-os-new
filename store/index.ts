@@ -193,9 +193,11 @@ interface PulseState {
   setBrowserState: (patch: Partial<BrowserState>) => void;
   addBrowserStep: (step: Omit<BrowserStep, 'n'>) => void;
   clearBrowserSteps: () => void;
+  setWebViewKey: (key: number) => void;
 
   browserTabs: BrowserTab[];
   activeBrowserTab: number;
+  webViewKey: number;
   addBrowserTab: (tab: Omit<BrowserTab, 'id'>) => void;
   updateBrowserTab: (id: number, patch: Partial<BrowserTab>) => void;
   removeBrowserTab: (id: number) => void;
@@ -479,9 +481,11 @@ export const useStore = create<PulseState>()(
           s.browser.steps.push({ ...step, n: s.browser.steps.length + 1 });
         }),
         clearBrowserSteps: () => set((s) => { s.browser.steps = []; }),
+        setWebViewKey: (key) => set({ webViewKey: key }),
 
         browserTabs: initialBrowserTabs,
         activeBrowserTab: 1,
+        webViewKey: 0,
         addBrowserTab: (tab) => set((s) => {
           const newTab = { ...tab, id: Date.now() };
           s.browserTabs.push(newTab);
@@ -689,6 +693,7 @@ export const useTasks = () => useStore((s) => s.tasks);
 export const useBrowser = () => useStore((s) => s.browser);
 export const useBrowserTabs = () => useStore((s) => s.browserTabs);
 export const useActiveBrowserTab = () => useStore((s) => s.activeBrowserTab);
+export const useWebViewKey = () => useStore((s) => s.webViewKey);
 export const useVoice = () => useStore((s) => s.voice);
 export const useLLM = () => useStore((s) => s.llm);
 export const useInitialized = () => useStore((s) => s.initialized);
