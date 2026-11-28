@@ -12,7 +12,7 @@ import * as Sharing from 'expo-sharing';
 import { localLLM, MODEL_CATALOG } from '@/services/llm';
 import { exportToFile, shareExport, importFromFile, clearAllData, getStorageInfo, optimizeStorage } from '@/services/storage';
 import { uid } from '@/utils/id';
-import { DocumentPicker } from 'expo-document-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import { ChevronRight, ChevronDown, ChevronUp, Download, Trash2, Upload, DownloadCloud, Settings as SettingsIcon, User, Bell, Mic, Globe, Zap, Brain, HardDrive, Shield, Moon, Sun, Monitor, Palette, Language, Key, Wifi, WifiOff, Database, RefreshCw, Info, AlertCircle, CheckCircle, XCircle, HelpCircle, ExternalLink, Github, Mail, Twitter, Heart } from 'lucide-react-native';
 
 export default function SettingsScreen() {

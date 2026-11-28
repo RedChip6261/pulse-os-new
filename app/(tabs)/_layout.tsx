@@ -16,20 +16,18 @@ export default function TabLayout() {
   const activeTab = useStore((s) => s.activeTab);
   const setActiveTab = useStore((s) => s.setActiveTab);
 
-  const tabs = [
-    { name: 'home', icon: LayoutDashboard, label: 'Home' },
-    { name: 'chat', icon: MessageSquare, label: 'Chat' },
-    { name: 'voice', icon: Mic, label: 'Voice' },
-    { name: 'browser', icon: Globe, label: 'Browser' },
-    { name: 'settings', icon: Settings, label: 'Settings' },
-  ] as const;
-
   return (
     <Tab.Navigator
       screenOptions={({ route }) => {
         const isActive = activeTab === route.name;
-        const tabConfig = tabs.find(t => t.name === route.name);
-        const Icon = tabConfig?.icon;
+        const icons: Record<string, any> = {
+          home: LayoutDashboard,
+          chat: MessageSquare,
+          voice: Mic,
+          browser: Globe,
+          settings: Settings,
+        };
+        const Icon = icons[route.name];
         return {
           tabBarActiveTintColor: colors.accent,
           tabBarInactiveTintColor: colors.muted,
@@ -53,9 +51,11 @@ export default function TabLayout() {
         };
       }}
     >
-      {tabs.map((tab) => (
-        <Tab.Screen key={tab.name} name={tab.name} />
-      ))}
+      <Tab.Screen name="home" options={{ title: 'Home' }} />
+      <Tab.Screen name="chat" options={{ title: 'Chat' }} />
+      <Tab.Screen name="voice" options={{ title: 'Voice' }} />
+      <Tab.Screen name="browser" options={{ title: 'Browser' }} />
+      <Tab.Screen name="settings" options={{ title: 'Settings' }} />
     </Tab.Navigator>
   );
 }

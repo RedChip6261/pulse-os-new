@@ -151,7 +151,7 @@ export default function HomeScreen() {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
           <View style={styles.actionGrid}>
             {QUICK_ACTIONS.map((a, i) => (
-              <Animated.Pressable
+              <Pressable
                 key={a.id}
                 onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); a.action(); }}
                 style={[
@@ -164,7 +164,7 @@ export default function HomeScreen() {
                   <a.icon size={26} color={a.color} strokeWidth={2.5} />
                 </Animated.View>
                 <Text style={[styles.actionLabel, { color: colors.text }]}>{a.label}</Text>
-              </Animated.Pressable>
+              </Pressable>
             ))}
           </View>
         </Animated.View>
@@ -222,7 +222,7 @@ export default function HomeScreen() {
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Your Workflows</Text>
             <View style={styles.taskList}>
               {activeTasks.map(t => (
-                <Animated.Pressable
+                <Pressable
                   key={t.id}
                   onPress={() => runTask(t)}
                   style={[styles.taskCard, { backgroundColor: colors.surface2, borderColor: colors.border }]}
@@ -238,7 +238,7 @@ export default function HomeScreen() {
                     </View>
                   </View>
                   <Text style={[styles.taskTrigger, { color: colors.accent }]}>Say "{t.trigger}"</Text>
-                </Animated.Pressable>
+                </Pressable>
               ))}
             </View>
           </Animated.View>
@@ -250,7 +250,7 @@ export default function HomeScreen() {
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Recent Notes</Text>
             <View style={styles.knowledgeList}>
               {recentKnowledge.map(k => (
-                <Animated.Pressable
+                <Pressable
                   key={k.id}
                   style={[styles.knowledgeCard, { backgroundColor: colors.surface2, borderColor: colors.border }]}
                   onPress={() => { setActiveTab('chat'); }}
@@ -264,7 +264,7 @@ export default function HomeScreen() {
                     <Text style={[styles.knowledgeTag, { backgroundColor: colors.accent + '20', color: colors.accent }]}>{k.tags.slice(0, 2).join(', ') || 'untagged'}</Text>
                     <Text style={[styles.knowledgeDate, { color: colors.muted }]}>{format(new Date(k.created), 'MMM d')}</Text>
                   </View>
-                </Animated.Pressable>
+                </Pressable>
               ))}
             </View>
           </Animated.View>
