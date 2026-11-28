@@ -11,6 +11,8 @@ import { View, Text, Pressable } from 'react-native';
 
 const Tab = createBottomTabNavigator();
 
+// Screen components are auto-resolved from app/(tabs)/*.tsx files by Expo Router
+
 export default function TabLayout() {
   const colors = useColors();
   const activeTab = useStore((s) => s.activeTab);
@@ -51,11 +53,11 @@ export default function TabLayout() {
         };
       }}
     >
-      <Tab.Screen name="home" />
-      <Tab.Screen name="chat" />
-      <Tab.Screen name="voice" />
-      <Tab.Screen name="browser" />
-      <Tab.Screen name="settings" />
+      <Tab.Screen name="home" options={{ title: 'Home' }} />
+      <Tab.Screen name="chat" options={{ title: 'Chat' }} />
+      <Tab.Screen name="voice" options={{ title: 'Voice' }} />
+      <Tab.Screen name="browser" options={{ title: 'Browser' }} />
+      <Tab.Screen name="settings" options={{ title: 'Settings' }} />
     </Tab.Navigator>
   );
 }
