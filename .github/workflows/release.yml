@@ -33,10 +33,12 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install pnpm
-        run: npm install -g pnpm@latest
+        run: |
+          npm install -g pnpm@latest
+          pnpm --version
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Configure Gradle
         run: |
@@ -106,10 +108,12 @@ jobs:
           cache: 'pnpm'
 
       - name: Install pnpm
-        run: npm install -g pnpm@latest
+        run: |
+          npm install -g pnpm@latest
+          pnpm --version
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Install EAS CLI
         run: npm install -g eas-cli
