@@ -7,7 +7,34 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { compressToBase64, decompressFromBase64 } from 'fflate';
+import { deflateSync, inflateSync, strToU8 } from 'fflate';
+
+// Base64 compression/decompression using fflate
+function compressToBase64(str: string): string {
+  const bytes = strToU8(str);
+  const compressed = deflateSync(bytes);
+  // Convert Uint8Array to base64
+  let binary = '';
+  for (let i = 0; i < compressed.length; i++) {
+    binary += String.fromCharCode(compressed[i]);
+  }
+  return btoa(binary);
+}
+
+function decompressFromBase64(base64: string): string {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(base64.length);
+  for (let i = 0; i < base64.length; i++) {
+    bytes[i] = base64.charCodeAt(i);
+  }
+  const decompressed = inflateSync(bytes);
+  // Convert Uint8Array back to string
+  let result = '';
+  for (let i = 0; i < decompressed.length; i++) {
+    result += String.fromCharCode(decompressed[i]);
+  }
+  return result;
+}
 import { useStore } from '@/store';
 import {
   Message,
