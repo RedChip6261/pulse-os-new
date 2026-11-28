@@ -16,6 +16,49 @@ import * as DocumentPicker from 'expo-document-picker';
 import { ChevronRight, ChevronDown, ChevronUp, Download, Trash2, Upload, DownloadCloud, Settings as SettingsIcon, User, Bell, Mic, Globe, Zap, Brain, HardDrive, Shield, Moon, Sun, Monitor, Palette, Languages, Key, Wifi, WifiOff, Database, RefreshCw, Info, AlertCircle, CheckCircle, XCircle, HelpCircle, ExternalLink, Github, Mail, Twitter, Heart, Phone, MapPin, FileText, BookOpen, Target, X, Zap as ZapIcon, Sparkles, Minimize, Maximize, RotateCw, Home, ArrowUpRight, Volume2, VolumeX, Eye, EyeOff, Pin, PinOff, Plus, Search } from 'lucide-react-native';
 import { ActivityIndicator } from 'react-native';
 
+// ============================================================================
+// STYLES
+// ============================================================================
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  content: { paddingHorizontal: SPACING.md, paddingTop: SPACING.md, gap: SPACING.lg, paddingBottom: 40 },
+  header: { paddingVertical: SPACING.md },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+  headerTitle: { fontSize: 24, fontWeight: '800' },
+  section: { backgroundColor: '#111622', borderRadius: RADIUS.xl, borderWidth: 2, overflow: 'hidden' },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: SPACING.md },
+  sectionIconWrapper: { width: 36, height: 36, borderRadius: RADIUS.md, backgroundColor: color => color + '20', alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { fontSize: 17, fontWeight: '700', flex: 1, marginLeft: SPACING.md },
+  sectionContent: { paddingHorizontal: SPACING.md, paddingBottom: SPACING.md, gap: 0 },
+  settingItem: { paddingVertical: SPACING.sm, borderBottomWidth: 1, borderBottomColor: '#1F293B' },
+  divider: { height: 1, marginHorizontal: SPACING.md },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  selectRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: SPACING.sm },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
+  textInput: { fontSize: 15, paddingVertical: SPACING.xs },
+  sliderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACING.md },
+  actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: SPACING.sm, borderBottomWidth: 1, borderBottomColor: '#1F293B' },
+  actionIconWrapper: { width: 36, height: 36, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center' },
+  storageInfo: { flexDirection: 'row', gap: SPACING.lg, paddingVertical: SPACING.sm },
+  modelList: { paddingHorizontal: SPACING.xs },
+  modelItem: { flexDirection: 'row', alignItems: 'center', padding: SPACING.md, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: '#1F293B', backgroundColor: '#182032', marginHorizontal: SPACING.xs, marginVertical: SPACING.xs },
+  modelItemActive: { borderColor: '#6366F1', backgroundColor: 'rgba(99,102,241,0.16)' },
+  modelName: { fontSize: 14, fontWeight: '600' },
+  modelMeta: { fontSize: 11, marginTop: 2 },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: '#111622', borderTopLeftRadius: RADIUS.xxl, borderTopRightRadius: RADIUS.xxl, padding: SPACING.lg, gap: SPACING.md, borderTopWidth: 1 },
+  sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.md },
+  sheetTitle: { fontSize: 18, fontWeight: '700' },
+  aboutCard: { alignItems: 'center', paddingVertical: SPACING.xl },
+  aboutIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#6366F120', alignItems: 'center', justifyContent: 'center' },
+  aboutLinks: { flexDirection: 'row', gap: SPACING.xl, marginTop: SPACING.lg },
+  aboutLink: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm, borderRadius: RADIUS.md, backgroundColor: '#182032', borderWidth: 1, borderColor: '#1F293B' },
+  profileAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#6366F1', alignItems: 'center', justifyContent: 'center' },
+  profileInitial: { fontSize: 18, fontWeight: '700', color: '#fff' },
+  profileInput: { borderWidth: 1, borderColor: '#1F293B', borderRadius: RADIUS.md, paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs, fontSize: 15, color: '#fff', backgroundColor: '#182032', marginTop: SPACING.xs },
+});
+
 export default function SettingsScreen() {
   const colors = useColors();
   const settings = useStore((s) => s.settings);
@@ -880,6 +923,9 @@ function ActionItem({ title, subtitle, onPress, color, icon: Icon, loading, dest
   );
 }
 
+// Need these icons
+import { Phone, MapPin, FileText, BookOpen, Target, DownloadCloud, CheckCircle, ActivityIndicator, X, ChevronRight, ChevronUp, ChevronDown, Zap, Globe, Shield, Database, Download, Upload, RefreshCw, Trash2, Info, Heart, Github, Mail, Settings as SettingsIcon, User, Bell, Mic, Moon, Sun, Monitor, Palette, Language, Key, Wifi, WifiOff, HardDrive, Sparkles, Minimize, Maximize, RotateCw, Home, ArrowUpRight, Volume2, VolumeX, Eye, EyeOff, Pin, PinOff, Plus, Search } from 'lucide-react-native';
+
 // ============================================================================
 // STYLES
 // ============================================================================
@@ -918,4 +964,7 @@ const styles = StyleSheet.create({
   aboutIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#6366F120', alignItems: 'center', justifyContent: 'center' },
   aboutLinks: { flexDirection: 'row', gap: SPACING.xl, marginTop: SPACING.lg },
   aboutLink: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm, borderRadius: RADIUS.md, backgroundColor: '#182032', borderWidth: 1, borderColor: '#1F293B' },
+  profileAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#6366F1', alignItems: 'center', justifyContent: 'center' },
+  profileInitial: { fontSize: 18, fontWeight: '700', color: '#fff' },
+  profileInput: { borderWidth: 1, borderColor: '#1F293B', borderRadius: RADIUS.md, paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs, fontSize: 15, color: '#fff', backgroundColor: '#182032', marginTop: SPACING.xs },
 });
