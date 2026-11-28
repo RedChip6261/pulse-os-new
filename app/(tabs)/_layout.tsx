@@ -51,11 +51,11 @@ export default function TabLayout() {
         };
       }}
     >
-      <Tab.Screen name="home" options={{ title: 'Home' }} />
-      <Tab.Screen name="chat" options={{ title: 'Chat' }} />
-      <Tab.Screen name="voice" options={{ title: 'Voice' }} />
-      <Tab.Screen name="browser" options={{ title: 'Browser' }} />
-      <Tab.Screen name="settings" options={{ title: 'Settings' }} />
+      <Tab.Screen name="home" />
+      <Tab.Screen name="chat" />
+      <Tab.Screen name="voice" />
+      <Tab.Screen name="browser" />
+      <Tab.Screen name="settings" />
     </Tab.Navigator>
   );
 }

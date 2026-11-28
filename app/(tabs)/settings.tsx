@@ -833,10 +833,6 @@ function ActionItem({ title, subtitle, onPress, color, icon: Icon, loading, dest
       {loading ? <ActivityIndicator size="small" color={color} /> : <ChevronRight size={20} color={colors.muted} strokeWidth={2} />}
     </Pressable>
   );
-}
-
-// Need these icons
-import { Phone, MapPin, FileText, BookOpen, Target, DownloadCloud, CheckCircle, ActivityIndicator, X, ChevronRight, ChevronUp, ChevronDown, Zap, Globe, Shield, Database, Download, Upload, RefreshCw, Trash2, Info, Heart, Github, Mail, Settings as SettingsIcon, User, Bell, Mic, Moon, Sun, Monitor, Palette, Language, Key, Wifi, WifiOff, HardDrive, Sparkles, Minimize, Maximize, RotateCw, Home, ArrowUpRight, Volume2, VolumeX, Eye, EyeOff, Pin, PinOff, Plus, Search } from 'lucide-react-native';
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
