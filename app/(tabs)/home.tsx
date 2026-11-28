@@ -3,7 +3,7 @@
  * Ambient dashboard: greeting, weather, quick actions, tasks, knowledge, stats.
  */
 
-import { View, Text, ScrollView, Pressable, StyleSheet, SafeAreaView, Image, Animated, Easing } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, SafeAreaView, Image, Animated, Easing, RefreshControl } from 'react-native';
 import { useColors, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from '@/hooks/useTheme';
 import { useStore } from '@/store';
 import { format } from 'date-fns';
@@ -96,7 +96,7 @@ export default function HomeScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <Animated.ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -192,7 +192,7 @@ export default function HomeScreen() {
         {/* Next Reminder */}
         {nextReminder && (
           <Animated.View style={[styles.section, { opacity: animValues.reminders?.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }) ?? 1 }]}>
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={styles.reminderHeader}>
                 <View style={styles.reminderIconWrapper}>
                   <Bell size={20} color={colors.warn} strokeWidth={2} />
@@ -225,7 +225,7 @@ export default function HomeScreen() {
                 <Animated.Pressable
                   key={t.id}
                   onPress={() => runTask(t)}
-                  style={styles.taskCard}
+                  style={[styles.taskCard, { backgroundColor: colors.surface2, borderColor: colors.border }]}
                   onPressIn={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
                 >
                   <View style={styles.taskHeader}>
@@ -252,7 +252,7 @@ export default function HomeScreen() {
               {recentKnowledge.map(k => (
                 <Animated.Pressable
                   key={k.id}
-                  style={styles.knowledgeCard}
+                  style={[styles.knowledgeCard, { backgroundColor: colors.surface2, borderColor: colors.border }]}
                   onPress={() => { setActiveTab('chat'); }}
                 >
                   <View style={styles.knowledgeHeader}>
@@ -277,10 +277,7 @@ export default function HomeScreen() {
             <View style={styles.chatList}>
               {recentMessages.slice(0, 3).map(m => (
                 <View key={m.id} style={styles.chatPreview}>
-                  <View style={[
-                    styles.chatAvatar,
-                    { backgroundColor: m.role === 'user' ? colors.accent : colors.surface2 },
-                  ]}>
+                  <View style={[styles.chatAvatar, { backgroundColor: m.role === 'user' ? colors.accent : colors.surface2 }]}>
                     <Text style={{ color: m.role === 'user' ? '#fff' : colors.text, fontSize: 12, fontWeight: '700' }}>
                       {m.role === 'user' ? 'U' : 'P'}
                     </Text>
@@ -350,20 +347,18 @@ interface WeatherData {
   daily: { temperature_2m_max: number[]; temperature_2m_min: number[] };
 }
 
-import { RefreshControl } from 'react-native';
-
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors => colors.bg },
+  root: { flex: 1 },
   content: { padding: SPACING.lg, gap: SPACING.lg, paddingBottom: 120 },
   card: { borderRadius: RADIUS.xl, padding: SPACING.lg, borderWidth: 1 },
-  greetingCard: { backgroundColor: colors => colors.surface + 'EE', overflow: 'hidden' },
+  greetingCard: { overflow: 'hidden' },
   greetingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   greeting: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
   date: { fontSize: 15, marginTop: 4, fontWeight: '500' },
   timezone: { fontSize: 11, marginTop: 2, opacity: 0.7 },
   weatherContainer: { alignItems: 'flex-end', minWidth: 120 },
   weatherLoading: { width: 80, height: 80, alignItems: 'center', justifyContent: 'center' },
-  weatherSpinner: { width: 32, height: 32, borderWidth: 3, borderColor: colors => colors.accent, borderRightColor: 'transparent', borderRadius: 16 },
+  weatherSpinner: { width: 32, height: 32, borderWidth: 3, borderRightColor: 'transparent', borderRadius: 16 },
   weather: { alignItems: 'flex-end', gap: 4 },
   weatherTemp: { fontSize: 42, fontWeight: '800', letterSpacing: -1 },
   weatherDesc: { fontSize: 13, textAlign: 'right', fontWeight: '500' },
@@ -379,27 +374,27 @@ const styles = StyleSheet.create({
   actionIconWrapper: { width: 56, height: 56, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center' },
   actionLabel: { fontSize: 14, fontWeight: '700', textAlign: 'center' },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.md },
-  statCard: { flex: 1, minWidth: '30%', backgroundColor: colors => colors.surface2, borderRadius: RADIUS.lg, padding: SPACING.md, alignItems: 'center', borderWidth: 1, gap: 6 },
+  statCard: { flex: 1, minWidth: '30%', borderRadius: RADIUS.lg, padding: SPACING.md, alignItems: 'center', borderWidth: 1, gap: 6 },
   statValue: { fontSize: 26, fontWeight: '800' },
   statLabel: { fontSize: 11, fontWeight: '500' },
   reminderHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginBottom: SPACING.sm },
-  reminderIconWrapper: { width: 32, height: 32, borderRadius: RADIUS.md, backgroundColor: colors => colors.warn + '20', alignItems: 'center', justifyContent: 'center' },
+  reminderIconWrapper: { width: 32, height: 32, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center' },
   reminderRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: SPACING.md },
   reminderTitle: { fontSize: 16, fontWeight: '700', marginBottom: 2 },
   reminderDesc: { fontSize: 13, marginBottom: 2, lineHeight: 18 },
   reminderTime: { fontSize: 12, fontWeight: '500' },
   repeatBadge: { fontSize: 10, fontWeight: '600', paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.full, marginTop: 6, alignSelf: 'flex-start' },
-  pill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: colors => colors.accent },
+  pill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: RADIUS.full },
   pillText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   taskList: { gap: SPACING.sm },
-  taskCard: { backgroundColor: colors => colors.surface2, borderRadius: RADIUS.lg, padding: SPACING.md, borderWidth: 1, borderColor: colors => colors.border },
+  taskCard: { borderRadius: RADIUS.lg, padding: SPACING.md, borderWidth: 1 },
   taskHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginBottom: SPACING.xs },
   taskIconWrapper: { width: 32, height: 32, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center' },
   taskTitle: { fontSize: 15, fontWeight: '600', flex: 1 },
-  taskMeta: { fontSize: 11, color: colors => colors.muted },
+  taskMeta: { fontSize: 11 },
   taskTrigger: { fontSize: 12, fontWeight: '600', fontStyle: 'italic' },
   knowledgeList: { gap: SPACING.sm },
-  knowledgeCard: { backgroundColor: colors => colors.surface2, borderRadius: RADIUS.lg, padding: SPACING.md, borderWidth: 1, borderColor: colors => colors.border },
+  knowledgeCard: { borderRadius: RADIUS.lg, padding: SPACING.md, borderWidth: 1 },
   knowledgeHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginBottom: SPACING.xs },
   knowledgeTitle: { fontSize: 15, fontWeight: '600', flex: 1 },
   knowledgePreview: { fontSize: 13, lineHeight: 19, marginBottom: SPACING.sm },
@@ -415,6 +410,3 @@ const styles = StyleSheet.create({
   emptyHint: { alignItems: 'center', paddingVertical: SPACING.xxxl, gap: SPACING.md },
   emptyHintText: { fontSize: 14, textAlign: 'center', lineHeight: 20, maxWidth: 280 },
 });
-
-// Fix: colors function references need to be evaluated at render time
-// This is a simplified version - in real code, useColors() would be called in component

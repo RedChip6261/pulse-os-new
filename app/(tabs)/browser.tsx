@@ -102,7 +102,7 @@ export default function BrowserScreen() {
     const newId = Date.now();
     addBrowserTab({ title: 'New Tab', url: 'https://www.google.com', created: Date.now(), lastActive: Date.now() });
     setActiveBrowserTab(newId);
-    setWebViewKey(k => k + 1);
+    setWebViewKey(webViewKey + 1);
     setShowTabs(false);
   };
 
@@ -114,7 +114,7 @@ export default function BrowserScreen() {
 
   const switchTab = (id: number) => {
     setActiveBrowserTab(id);
-    setWebViewKey(k => k + 1);
+    setWebViewKey(webViewKey + 1);
     setShowTabs(false);
   };
 
