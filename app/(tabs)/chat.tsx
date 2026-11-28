@@ -6,7 +6,7 @@
 import {
   View, Text, FlatList, TextInput, Pressable, KeyboardAvoidingView,
   Platform, StyleSheet, SafeAreaView, Modal, ActivityIndicator,
-  Image, Animated, TouchableWithoutFeedback, Alert
+  Image, TouchableWithoutFeedback
 } from 'react-native';
 import { useColors, TYPOGRAPHY, SPACING, RADIUS, SHADOWS } from '@/hooks/useTheme';
 import { useStore } from '@/store';
@@ -21,6 +21,209 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { Send, Mic, MicOff, Plus, X, Paperclip, Image as ImageIcon, FileText, Trash2, Copy, Share2, Globe, Zap, Cloud, Volume2, VolumeX, Settings } from 'lucide-react-native';
 
 const MAX_ATTACHMENT_SIZE = 15 * 1024 * 1024;
+
+// ============================================================================
+// SUB-COMPONENTS (moved outside to avoid hook issues)
+// ============================================================================
+
+function EmptyState({ profile, onQuickSend }: { profile: any; onQuickSend: (t: string) => void }) {
+  const colors = useColors();
+  const firstName = profile.name?.split(' ')[0] || '';
+  return (
+    <View style={styles.emptyWrap}>
+      <View style={styles.emptyIcon}>
+        <MessageSquare size={48} color={colors.accent} strokeWidth={1.5} />
+      </View>
+      <Text style={[styles.emptyTitle, { color: colors.text }]}>Hi{firstName ? `, ${firstName}` : ''}</Text>
+      <Text style={[styles.emptySub, { color: colors.muted }]}>Ask anything, attach a file, or set a reminder.</Text>
+      <View style={styles.suggestions}>
+        {['Weather in Hyderabad', 'Search Amazon for headphones', 'Remind me at 6pm to call', 'Define serendipity', '100 USD to INR', 'Write a Python script'].map(ex => (
+          <Pressable key={ex} onPress={() => onQuickSend(ex)} style={styles.suggestionPill}>
+            <Text style={[styles.suggestionText, { color: colors.text }]}>{ex}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function RichText({ text, color, muted }: { text: string; color: string; muted: string }) {
+  const parts = text.split(/(\*\*[^*\n]+\*\*)/g);
+  return (
+    <Text selectable style={{ color, fontSize: 15, lineHeight: 21 }}>
+      {parts.map((p, i) => /^\*\*[^*]+\*\*$/.test(p) ? (
+        <Text key={i} style={{ fontWeight: '700', color }}>{p.slice(2, -2)}</Text>
+      ) : (
+        p.replace(/^\s*[-•]\s+/gm, '• ').replace(/^#{1,6}\s+/gm, '')
+      ))}
+    </Text>
+  );
+}
+
+function MessageBubble({ item, colors, onAction, onConfirmReminder, onCopy, onShare }: any) {
+  const isUser = item.role === 'user';
+  const [showActions, setShowActions] = useState(false);
+
+  return (
+    <View style={{ marginBottom: 10, alignItems: isUser ? 'flex-end' : 'flex-start' }}>
+      <View style={[styles.bubble, isUser ? styles.userBubble : item.role === 'error' ? styles.errorBubble : styles.botBubble, { backgroundColor: isUser ? colors.accent : item.role === 'error' ? colors.danger + '20' : colors.surface, borderColor: colors.border }]}>
+        {item.attachment?.type === 'image' && <Image source={{ uri: item.attachment.uri }} style={styles.msgImage} />}
+        {item.attachment?.type === 'file' && (
+          <View style={styles.fileChip}>
+            <FileText size={12} color={colors.danger} strokeWidth={2} />
+            <Text style={{ color: colors.text, fontSize: 12, marginLeft: 4 }}>{item.attachment.name}</Text>
+          </View>
+        )}
+        {item.streaming && !item.text ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <ActivityIndicator size="small" color={colors.cyan} />
+            <Text style={{ color: colors.muted, fontSize: 12 }}>Thinking…</Text>
+          </View>
+        ) : isUser ? (
+          <Text selectable style={[styles.bubbleText, { color: colors.text }]}>{item.text}</Text>
+        ) : (
+          <RichText text={item.text} color={colors.text} muted={colors.muted} />
+        )}
+
+        {item.card?.type === 'reminder' && (
+          <View style={[styles.reminderCard, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
+            <Text style={[styles.reminderTitle, { color: colors.text }]}>⏰ {item.card.data.title}</Text>
+            {item.card.data.description && <Text style={[styles.mutedSmall, { color: colors.muted }]}>{item.card.data.description}</Text>}
+            <Text style={[styles.mutedSmall, { color: colors.muted }]}>{new Date(item.card.data.when).toLocaleString('en-IN')}</Text>
+            {item.card.status === 'pending' && (
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                <Pressable onPress={() => onConfirmReminder(item.id, item.card.data)} style={[styles.smallBtn, { backgroundColor: colors.good }]}>
+                  <Text style={styles.smallBtnText}>Set</Text>
+                </Pressable>
+                <Pressable onPress={() => onAction(item.id)} style={styles.smallBtn}>
+                  <Text style={styles.smallBtnText}>Cancel</Text>
+                </Pressable>
+              </View>
+            )}
+            {item.card.status === 'set' && <Text style={{ color: colors.good, fontSize: 12, marginTop: 6 }}>✓ Reminder set</Text>}
+          </View>
+        )}
+
+        {item.sources && item.sources.length > 0 && (
+          <View style={styles.sources}>
+            {item.sources.slice(0, 3).map((s: any, i: number) => (
+              <Pressable key={i} style={styles.sourceItem}>
+                <Globe size={12} color={colors.muted} strokeWidth={1.5} />
+                <Text style={[styles.sourceText, { color: colors.muted }]}>{s.title}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+
+      {item.actions?.length && (
+        <View style={styles.actionRow}>
+          {item.actions.map((a: any, i: number) => (
+            <Pressable key={i} onPress={() => onAction(a)} style={[styles.actionChip, { backgroundColor: colors.accent + '20', borderColor: colors.accent }]}>
+              <Text style={[styles.actionText, { color: colors.text }]}>{a.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      {!isUser && (
+        <Pressable onPress={() => setShowActions(!showActions)} style={styles.messageActions}>
+          {showActions && (
+            <View style={styles.actionMenu}>
+              <Pressable onPress={() => { onCopy(item.text); setShowActions(false); }} style={styles.actionMenuItem}>
+                <Copy size={16} color={colors.text} strokeWidth={2} />
+                <Text style={{ color: colors.text, marginLeft: 8 }}>Copy</Text>
+              </Pressable>
+              <Pressable onPress={() => { onShare(item.text); setShowActions(false); }} style={styles.actionMenuItem}>
+                <Share2 size={16} color={colors.text} strokeWidth={2} />
+                <Text style={{ color: colors.text, marginLeft: 8 }}>Share</Text>
+              </Pressable>
+            </View>
+          )}
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+function ModelPickerLocal({ colors, onSelect }: { colors: any; onSelect: () => void }) {
+  const { llm, downloadedModels, availableModels, setActiveModel, setLLMState } = useStore.getState();
+  const { localLLM } = require('@/services/llm');
+
+  const loadModel = async (model: any) => {
+    setLLMState({ loaded: false, error: undefined });
+    const success = await localLLM.loadModel(model);
+    if (success) {
+      setActiveModel(model.id);
+      onSelect();
+    }
+  };
+
+  return (
+    <View style={styles.modelList}>
+      <Text style={{ color: colors.muted, fontSize: 13, marginBottom: SPACING.sm, paddingHorizontal: SPACING.md }}>Downloaded</Text>
+      {downloadedModels.length === 0 ? (
+        <Text style={{ color: colors.muted, padding: SPACING.md, textAlign: 'center' }}>No models downloaded</Text>
+      ) : (
+        downloadedModels.map(model => (
+          <Pressable key={model.id} onPress={() => loadModel(model)} style={[styles.modelItem, llm.modelId === model.id && styles.modelItemActive]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.modelName, { color: colors.text }]}>{model.name}</Text>
+              <Text style={[styles.modelMeta, { color: colors.muted }]}>{model.size} • {model.parameters} • {model.contextLength.toLocaleString()} ctx</Text>
+            </View>
+            {llm.modelId === model.id ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text style={{ color: colors.good, fontSize: 11, fontWeight: '600' }}>Loaded</Text>
+              </View>
+            ) : (
+              <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>Load</Text>
+            )}
+          </Pressable>
+        ))
+      )}
+
+      <Text style={{ color: colors.muted, fontSize: 13, marginTop: SPACING.lg, marginBottom: SPACING.sm, paddingHorizontal: SPACING.md }}>Available to Download</Text>
+      {availableModels.filter(m => m.recommended && !downloadedModels.find(d => d.id === m.id)).map(model => (
+        <Pressable key={model.id} onPress={() => loadModel(model)} style={styles.modelItem}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.modelName, { color: colors.text }]}>{model.name}</Text>
+            <Text style={[styles.modelMeta, { color: colors.muted }]}>{model.size} • {model.parameters} • {model.tags.join(', ')}</Text>
+          </View>
+          <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>Download</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+function ModelPickerCloud({ colors, onSelect }: { colors: any; onSelect: () => void }) {
+  const { settings, updateSettings } = useStore.getState();
+
+  const models = [
+    { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash', desc: 'Fast, efficient, great for chat' },
+    { id: 'gemini-1.5-pro-latest', name: 'Gemini 1.5 Pro', desc: 'Most capable, complex reasoning' },
+    { id: 'gemini-1.5-flash-8b-latest', name: 'Gemini 1.5 Flash 8B', desc: 'Ultra-fast, smaller model' },
+    { id: 'gemini-flash-lite-latest', name: 'Gemini Flash Lite', desc: 'Lowest latency, basic tasks' },
+  ];
+
+  return (
+    <View style={styles.modelList}>
+      {models.map(model => (
+        <Pressable key={model.id} onPress={() => { updateSettings({ model: model.id }); onSelect(); }} style={[styles.modelItem, settings.model === model.id && styles.modelItemActive]}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.modelName, { color: colors.text }]}>{model.name}</Text>
+            <Text style={[styles.modelMeta, { color: colors.muted }]}>{model.desc}</Text>
+          </View>
+          {settings.model === model.id && <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>Active</Text>}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+// ============================================================================
+// MAIN CHAT SCREEN
+// ============================================================================
 
 export default function ChatScreen() {
   const colors = useColors();
@@ -45,11 +248,11 @@ export default function ChatScreen() {
   const [showAttach, setShowAttach] = useState(false);
   const [attachBusy, setAttachBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [showModelPicker, setShowModelPicker] = useState(false);
   const listRef = useRef<FlatList<any>>(null);
   const nearBottom = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
   const finalTranscript = useRef('');
-  const [showModelPicker, setShowModelPicker] = useState(false);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -250,12 +453,10 @@ export default function ChatScreen() {
   };
 
   const copyMessage = (text: string) => {
-    // Would use Clipboard API
     haptic('light');
   };
 
   const shareMessage = (text: string) => {
-    // Would use Sharing API
     haptic('light');
   };
 
@@ -424,203 +625,6 @@ export default function ChatScreen() {
     </KeyboardAvoidingView>
   );
 }
-
-function ModelPickerLocal({ colors, onSelect }: { colors: any; onSelect: () => void }) {
-  const { llm, downloadedModels, availableModels, setActiveModel, setLLMState } = useStore.getState();
-  const { localLLM } = require('@/services/llm');
-
-  const loadModel = async (model: any) => {
-    setLLMState({ loaded: false, error: undefined });
-    const success = await localLLM.loadModel(model);
-    if (success) {
-      setActiveModel(model.id);
-      onSelect();
-    }
-  };
-
-  return (
-    <View style={styles.modelList}>
-      <Text style={{ color: colors.muted, fontSize: 13, marginBottom: SPACING.sm, paddingHorizontal: SPACING.md }}>Downloaded</Text>
-      {downloadedModels.length === 0 ? (
-        <Text style={{ color: colors.muted, padding: SPACING.md, textAlign: 'center' }}>No models downloaded</Text>
-      ) : (
-        downloadedModels.map(model => (
-          <Pressable key={model.id} onPress={() => loadModel(model)} style={[styles.modelItem, llm.modelId === model.id && styles.modelItemActive]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.modelName, { color: colors.text }]}>{model.name}</Text>
-              <Text style={[styles.modelMeta, { color: colors.muted }]}>{model.size} • {model.parameters} • {model.contextLength.toLocaleString()} ctx</Text>
-            </View>
-            {llm.modelId === model.id ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ color: colors.good, fontSize: 11, fontWeight: '600' }}>Loaded</Text>
-              </View>
-            ) : (
-              <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>Load</Text>
-            )}
-          </Pressable>
-        ))
-      )}
-
-      <Text style={{ color: colors.muted, fontSize: 13, marginTop: SPACING.lg, marginBottom: SPACING.sm, paddingHorizontal: SPACING.md }}>Available to Download</Text>
-      {availableModels.filter(m => m.recommended && !downloadedModels.find(d => d.id === m.id)).map(model => (
-        <Pressable key={model.id} onPress={() => loadModel(model)} style={styles.modelItem}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.modelName, { color: colors.text }]}>{model.name}</Text>
-            <Text style={[styles.modelMeta, { color: colors.muted }]}>{model.size} • {model.parameters} • {model.tags.join(', ')}</Text>
-          </View>
-          <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>Download</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
-function ModelPickerCloud({ colors, onSelect }: { colors: any; onSelect: () => void }) {
-  const { settings, updateSettings } = useStore.getState();
-
-  const models = [
-    { id: 'gemini-1.5-flash-latest', name: 'Gemini 1.5 Flash', desc: 'Fast, efficient, great for chat' },
-    { id: 'gemini-1.5-pro-latest', name: 'Gemini 1.5 Pro', desc: 'Most capable, complex reasoning' },
-    { id: 'gemini-1.5-flash-8b-latest', name: 'Gemini 1.5 Flash 8B', desc: 'Ultra-fast, smaller model' },
-    { id: 'gemini-flash-lite-latest', name: 'Gemini Flash Lite', desc: 'Lowest latency, basic tasks' },
-  ];
-
-  return (
-    <View style={styles.modelList}>
-      {models.map(model => (
-        <Pressable key={model.id} onPress={() => { updateSettings({ model: model.id }); onSelect(); }} style={[styles.modelItem, settings.model === model.id && styles.modelItemActive]}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.modelName, { color: colors.text }]}>{model.name}</Text>
-            <Text style={[styles.modelMeta, { color: colors.muted }]}>{model.desc}</Text>
-          </View>
-          {settings.model === model.id && <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>Active</Text>}
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
-function EmptyState({ profile, onQuickSend }: { profile: any; onQuickSend: (t: string) => void }) {
-  const colors = useColors();
-  const firstName = profile.name?.split(' ')[0] || '';
-  return (
-    <View style={styles.emptyWrap}>
-      <View style={styles.emptyIcon}>
-        <MessageSquare size={48} color={colors.accent} strokeWidth={1.5} />
-      </View>
-      <Text style={[styles.emptyTitle, { color: colors.text }]}>Hi{firstName ? `, ${firstName}` : ''}</Text>
-      <Text style={[styles.emptySub, { color: colors.muted }]}>Ask anything, attach a file, or set a reminder.</Text>
-      <View style={styles.suggestions}>
-        {['Weather in Hyderabad', 'Search Amazon for headphones', 'Remind me at 6pm to call', 'Define serendipity', '100 USD to INR', 'Write a Python script'].map(ex => (
-          <Pressable key={ex} onPress={() => onQuickSend(ex)} style={styles.suggestionPill}>
-            <Text style={[styles.suggestionText, { color: colors.text }]}>{ex}</Text>
-          </Pressable>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function MessageBubble({ item, colors, onAction, onConfirmReminder, onCopy, onShare }: any) {
-  const isUser = item.role === 'user';
-  const [showActions, setShowActions] = useState(false);
-
-  return (
-    <View style={{ marginBottom: 10, alignItems: isUser ? 'flex-end' : 'flex-start' }}>
-      <View style={[styles.bubble, isUser ? styles.userBubble : item.role === 'error' ? styles.errorBubble : styles.botBubble, { backgroundColor: isUser ? colors.accent : item.role === 'error' ? colors.danger + '20' : colors.surface, borderColor: colors.border }]}>
-        {item.attachment?.type === 'image' && <Image source={{ uri: item.attachment.uri }} style={styles.msgImage} />}
-        {item.attachment?.type === 'file' && (
-          <View style={styles.fileChip}>
-            <FileText size={12} color={colors.danger} strokeWidth={2} />
-            <Text style={{ color: colors.text, fontSize: 12, marginLeft: 4 }}>{item.attachment.name}</Text>
-          </View>
-        )}
-        {item.streaming && !item.text ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <ActivityIndicator size="small" color={colors.cyan} />
-            <Text style={{ color: colors.muted, fontSize: 12 }}>Thinking…</Text>
-          </View>
-        ) : isUser ? (
-          <Text selectable style={[styles.bubbleText, { color: colors.text }]}>{item.text}</Text>
-        ) : (
-          <RichText text={item.text} color={colors.text} muted={colors.muted} />
-        )}
-
-        {item.card?.type === 'reminder' && (
-          <View style={[styles.reminderCard, { backgroundColor: colors.surface2, borderColor: colors.border }]}>
-            <Text style={[styles.reminderTitle, { color: colors.text }]}>⏰ {item.card.data.title}</Text>
-            {item.card.data.description && <Text style={[styles.mutedSmall, { color: colors.muted }]}>{item.card.data.description}</Text>}
-            <Text style={[styles.mutedSmall, { color: colors.muted }]}>{new Date(item.card.data.when).toLocaleString('en-IN')}</Text>
-            {item.card.status === 'pending' && (
-              <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-                <Pressable onPress={() => onConfirmReminder(item.id, item.card.data)} style={[styles.smallBtn, { backgroundColor: colors.good }]}>
-                  <Text style={styles.smallBtnText}>Set</Text>
-                </Pressable>
-                <Pressable onPress={() => onAction(item.id)} style={styles.smallBtn}>
-                  <Text style={styles.smallBtnText}>Cancel</Text>
-                </Pressable>
-              </View>
-            )}
-            {item.card.status === 'set' && <Text style={{ color: colors.good, fontSize: 12, marginTop: 6 }}>✓ Reminder set</Text>}
-          </View>
-        )}
-
-        {item.sources && item.sources.length > 0 && (
-          <View style={styles.sources}>
-            {item.sources.slice(0, 3).map((s: any, i: number) => (
-              <Pressable key={i} style={styles.sourceItem}>
-                <Globe size={12} color={colors.muted} strokeWidth={1.5} />
-                <Text style={[styles.sourceText, { color: colors.muted }]}>{s.title}</Text>
-              </Pressable>
-            ))}
-          </View>
-        )}
-      </View>
-
-      {item.actions?.length && (
-        <View style={styles.actionRow}>
-          {item.actions.map((a: any, i: number) => (
-            <Pressable key={i} onPress={() => onAction(a)} style={[styles.actionChip, { backgroundColor: colors.accent + '20', borderColor: colors.accent }]}>
-              <Text style={[styles.actionText, { color: colors.text }]}>{a.label}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      {!isUser && (
-        <Pressable onPress={() => setShowActions(!showActions)} style={styles.messageActions}>
-          {showActions && (
-            <View style={styles.actionMenu}>
-              <Pressable onPress={() => onCopy(item.text); setShowActions(false)} style={styles.actionMenuItem}>
-                <Copy size={16} color={colors.text} strokeWidth={2} />
-                <Text style={{ color: colors.text, marginLeft: 8 }}>Copy</Text>
-              </Pressable>
-              <Pressable onPress={() => onShare(item.text); setShowActions(false)} style={styles.actionMenuItem}>
-                <Share2 size={16} color={colors.text} strokeWidth={2} />
-                <Text style={{ color: colors.text, marginLeft: 8 }}>Share</Text>
-              </Pressable>
-            </View>
-          )}
-        </Pressable>
-      )}
-    </View>
-  );
-}
-
-function RichText({ text, color, muted }: { text: string; color: string; muted: string }) {
-  const parts = text.split(/(\*\*[^*\n]+\*\*)/g);
-  return (
-    <Text selectable style={{ color, fontSize: 15, lineHeight: 21 }}>
-      {parts.map((p, i) => /^\*\*[^*]+\*\*$/.test(p) ? (
-        <Text key={i} style={{ fontWeight: '700', color }}>{p.slice(2, -2)}</Text>
-      ) : (
-        p.replace(/^\s*[-•]\s+/gm, '• ').replace(/^#{1,6}\s+/gm, '')
-      ))}
-    </Text>
-  );
-}
-
-import { useState } from 'react';
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0A0E17' },
