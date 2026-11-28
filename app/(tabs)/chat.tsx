@@ -18,7 +18,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { useNotifications } from '@/hooks/useNotifications';
-import { Send, Mic, MicOff, Plus, X, Paperclip, Image as ImageIcon, FileText, Trash2, Copy, Share2, Globe, Zap, Cloud, Volume2, VolumeX, Settings } from 'lucide-react-native';
+import { Send, Mic, MicOff, Plus, X, Paperclip, Image as ImageIcon, FileText, Trash2, Copy, Share2, Globe, Zap, Cloud, Volume2, VolumeX, Settings, MessageSquare } from 'lucide-react-native';
 
 const MAX_ATTACHMENT_SIZE = 15 * 1024 * 1024;
 

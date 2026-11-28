@@ -13,12 +13,12 @@ import { Search, ChevronLeft, ChevronRight, RotateCw, Plus, X, Eye, EyeOff, Pin,
 
 export default function BrowserScreen() {
   const colors = useColors();
-  const computer = useStore((s) => s.computer);
+  const computer = useStore((s) => s.browser);
   const browserTabs = useStore((s) => s.browserTabs);
   const activeBrowserTab = useStore((s) => s.activeBrowserTab);
   const webViewKey = useWebViewKey();
   const setWebViewKey = useStore((s) => s.setWebViewKey);
-  const setComputerState = useStore((s) => s.setComputerState);
+  const setComputerState = useStore((s) => s.setBrowserState);
   const setActiveBrowserTab = useStore((s) => s.setActiveBrowserTab);
   const addBrowserTab = useStore((s) => s.addBrowserTab);
   const removeBrowserTab = useStore((s) => s.removeBrowserTab);
