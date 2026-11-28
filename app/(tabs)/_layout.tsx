@@ -53,7 +53,7 @@ export default function TabLayout() {
         };
       }}
     >
-      {tabs.map(tab => (
+      {tabs.map((tab) => (
         <Tab.Screen key={tab.name} name={tab.name} />
       ))}
     </Tab.Navigator>

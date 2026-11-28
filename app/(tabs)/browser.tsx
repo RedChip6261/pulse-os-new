@@ -102,11 +102,11 @@ export default function BrowserScreen() {
     const newId = Date.now();
     addBrowserTab({ title: 'New Tab', url: 'https://www.google.com', created: Date.now(), lastActive: Date.now() });
     setActiveBrowserTab(newId);
-    setWebViewKeyState(k => k + 1);
+    setWebViewKey(k => k + 1);
     setShowTabs(false);
   };
 
-  const closeTab = (id: number, e: any) => {
+  const closeTab = (id: number, e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (browserTabs.length <= 1) return;
     removeBrowserTab(id);
@@ -114,23 +114,23 @@ export default function BrowserScreen() {
 
   const switchTab = (id: number) => {
     setActiveBrowserTab(id);
-    setWebViewKeyState(k => k + 1);
+    setWebViewKey(k => k + 1);
     setShowTabs(false);
   };
 
-  const togglePin = (id: number, e: any) => {
+  const togglePin = (id: number, e: React.SyntheticEvent) => {
     e.stopPropagation();
     const tab = browserTabs.find(t => t.id === id);
     if (tab) updateBrowserTab(id, { pinned: !tab.pinned });
   };
 
-  const toggleMute = (id: number, e: any) => {
+  const toggleMute = (id: number, e: React.SyntheticEvent) => {
     e.stopPropagation();
     const tab = browserTabs.find(t => t.id === id);
     if (tab) updateBrowserTab(id, { muted: !tab.muted });
   };
 
-  const duplicateTab = (id: number, e: any) => {
+  const duplicateTab = (id: number, e: React.SyntheticEvent) => {
     e.stopPropagation();
     const tab = browserTabs.find(t => t.id === id);
     if (tab) {
@@ -138,6 +138,12 @@ export default function BrowserScreen() {
       addBrowserTab(newTab);
       setActiveBrowserTab(newTab.id);
     }
+  };
+
+  const speak = (text: string, lang: string) => {
+    // Would use speech service
+    const { speak: speakFn } = require('@/services/voice');
+    speakFn(text, lang);
   };
 
   return (
@@ -342,12 +348,6 @@ export default function BrowserScreen() {
       )}
     </SafeAreaView>
   );
-}
-
-function speak(text: string, lang: string) {
-  // Would use speech service
-  const { speak: speakFn } = require('@/services/voice');
-  speakFn(text, lang);
 }
 
 const styles = StyleSheet.create({
