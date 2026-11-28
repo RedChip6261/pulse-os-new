@@ -13,7 +13,7 @@ import { localLLM, MODEL_CATALOG } from '@/services/llm';
 import { exportToFile, shareExport, importFromFile, clearAllData, getStorageInfo, optimizeStorage } from '@/services/storage';
 import { uid } from '@/utils/id';
 import * as DocumentPicker from 'expo-document-picker';
-import { ChevronRight, ChevronDown, ChevronUp, Download, Trash2, Upload, DownloadCloud, Settings as SettingsIcon, User, Bell, Mic, Globe, Zap, Brain, HardDrive, Shield, Moon, Sun, Monitor, Palette, Language, Key, Wifi, WifiOff, Database, RefreshCw, Info, AlertCircle, CheckCircle, XCircle, HelpCircle, ExternalLink, Github, Mail, Twitter, Heart } from 'lucide-react-native';
+import { ChevronRight, ChevronDown, ChevronUp, Download, Trash2, Upload, DownloadCloud, Settings as SettingsIcon, User, Bell, Mic, Globe, Zap, Brain, HardDrive, Shield, Moon, Sun, Monitor, Palette, Language, Key, Wifi, WifiOff, Database, RefreshCw, Info, AlertCircle, CheckCircle, XCircle, HelpCircle, ExternalLink, Github, Mail, Twitter, Heart, Phone, MapPin, FileText, BookOpen, Target, CheckCircle, ActivityIndicator, X, Zap as ZapIcon, Shield, Sparkles, Minimize, Maximize, RotateCw, Home, ArrowUpRight, Volume2, VolumeX, Eye, EyeOff, Pin, PinOff, Plus, Search } from 'lucide-react-native';
 
 export default function SettingsScreen() {
   const colors = useColors();
@@ -878,9 +878,6 @@ function ActionItem({ title, subtitle, onPress, color, icon: Icon, loading, dest
     </Pressable>
   );
 }
-
-// Need these icons
-import { Phone, MapPin, FileText, BookOpen, Target, DownloadCloud, CheckCircle, ActivityIndicator, X, ChevronRight, ChevronUp, ChevronDown, Zap, Globe, Shield, Database, Download, Upload, RefreshCw, Trash2, Info, Heart, Github, Mail, Settings as SettingsIcon, User, Bell, Mic, Moon, Sun, Monitor, Palette, Language, Key, Wifi, WifiOff, HardDrive, Sparkles, Minimize, Maximize, RotateCw, Home, ArrowUpRight, Volume2, VolumeX, Eye, EyeOff, Pin, PinOff, Plus, Search } from 'lucide-react-native';
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
